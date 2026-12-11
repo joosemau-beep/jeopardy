@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy navideño · tablero</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d3428">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='13' y='2' width='6' height='5' rx='1.5' fill='%23e0b04f'/%3E%3Ccircle cx='16' cy='19' r='12' fill='%23b8212f'/%3E%3Cellipse cx='11.5' cy='14.5' rx='3' ry='2' fill='%23fff' opacity='.45'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..800,0..100;1,9..144,500..800,0..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: concurso navideño en la sala de la casa, visto de lejos en una tele; grande, claro, festivo.
+   IDEA: el tablero es una pila de regalos: cada casilla es una caja envuelta con su etiqueta de puntos; al jugarla queda abierta.
+   PICTURE: la cuadrícula de regalos llena la pantalla; la pregunta sale en una hoja de papel enorme.
+   COLOUR and TYPE: mismo mundo que la página de preguntas: pino profundo, papel cálido, arándano y oro; equipos en rojo y oro. Fraunces suave + Figtree.
+   LAYOUT: marcador arriba de orilla a orilla, tablero en el resto, pie mínimo para el anfitrión; todo en vw/vh para tele y laptop. */
+:root{color-scheme:light;--pino:#0d3428;--pino2:#08231b;--papel:#fffcf5;--tinta:#1d2621;--suave:#5f6d66;--raya:#e6dfcf;--arandano:#b8212f;--oro:#e0b04f;--nieve:#f3efe4}
+.e0{--c:#ef5560;--ct:#b8212f}.e1{--c:#efbf4f;--ct:#94680c}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--pino2)}
+body{margin:0;min-height:100dvh;color:var(--nieve);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(120% 80% at 50% 0,#17503d 0,var(--pino) 45%,var(--pino2) 100%) fixed}
+body::before{content:'';position:fixed;inset:-260px 0 0;z-index:0;pointer-events:none;opacity:.7;background-image:radial-gradient(2.4px 2.4px at 24px 40px,#fff 50%,#0000 55%),radial-gradient(1.6px 1.6px at 140px 90px,#fffc 50%,#0000 55%),radial-gradient(3px 3px at 210px 170px,#fffb 50%,#0000 55%),radial-gradient(1.4px 1.4px at 80px 210px,#fff9 50%,#0000 55%),radial-gradient(2px 2px at 180px 20px,#fffa 50%,#0000 55%);background-size:260px 260px;animation:nieve 26s linear infinite}
+@keyframes nieve{to{transform:translate3d(-40px,260px,0)}}
+.luces{position:relative;z-index:1;height:46px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A//www.w3.org/2000/svg'%20width%3D'220'%20height%3D'72'%3E%3Cdefs%3E%3CradialGradient%20id%3D'r'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23ff5a4e'%20stop-opacity%3D'.55'/%3E%3Cstop%20offset%3D'.45'%20stop-color%3D'%23ff5a4e'%20stop-opacity%3D'.18'/%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23ff5a4e'%20stop-opacity%3D'0'/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D'y'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23ffd166'%20stop-opacity%3D'.55'/%3E%3Cstop%20offset%3D'.45'%20stop-color%3D'%23ffd166'%20stop-opacity%3D'.18'/%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23ffd166'%20stop-opacity%3D'0'/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D'w'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23fff1c7'%20stop-opacity%3D'.55'/%3E%3Cstop%20offset%3D'.45'%20stop-color%3D'%23fff1c7'%20stop-opacity%3D'.18'/%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23fff1c7'%20stop-opacity%3D'0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20d%3D'M0%206%20Q110%2056%20220%206'%20fill%3D'none'%20stroke%3D'%23062018'%20stroke-width%3D'3'/%3E%3Cg%20transform%3D'translate(55%2024)%20rotate(8)'%3E%3Ccircle%20cy%3D'13'%20r%3D'16'%20fill%3D'url(%23r)'/%3E%3Crect%20x%3D'-3.5'%20y%3D'-2'%20width%3D'7'%20height%3D'7'%20rx%3D'1.5'%20fill%3D'%233d4f46'/%3E%3Cellipse%20cy%3D'13'%20rx%3D'5.5'%20ry%3D'8.5'%20fill%3D'%23ff5a4e'/%3E%3Cellipse%20cx%3D'-1.8'%20cy%3D'10'%20rx%3D'1.6'%20ry%3D'3'%20fill%3D'%23fff'%20opacity%3D'0.55'/%3E%3C/g%3E%3Cg%20transform%3D'translate(110%2031)%20rotate(0)'%3E%3Ccircle%20cy%3D'13'%20r%3D'16'%20fill%3D'url(%23y)'/%3E%3Crect%20x%3D'-3.5'%20y%3D'-2'%20width%3D'7'%20height%3D'7'%20rx%3D'1.5'%20fill%3D'%233d4f46'/%3E%3Cellipse%20cy%3D'13'%20rx%3D'5.5'%20ry%3D'8.5'%20fill%3D'%23ffd166'/%3E%3Cellipse%20cx%3D'-1.8'%20cy%3D'10'%20rx%3D'1.6'%20ry%3D'3'%20fill%3D'%23fff'%20opacity%3D'0.6'/%3E%3C/g%3E%3Cg%20transform%3D'translate(165%2024)%20rotate(-8)'%3E%3Ccircle%20cy%3D'13'%20r%3D'16'%20fill%3D'url(%23w)'/%3E%3Crect%20x%3D'-3.5'%20y%3D'-2'%20width%3D'7'%20height%3D'7'%20rx%3D'1.5'%20fill%3D'%233d4f46'/%3E%3Cellipse%20cy%3D'13'%20rx%3D'5.5'%20ry%3D'8.5'%20fill%3D'%23fff1c7'/%3E%3Cellipse%20cx%3D'-1.8'%20cy%3D'10'%20rx%3D'1.6'%20ry%3D'3'%20fill%3D'%23fff'%20opacity%3D'0.7'/%3E%3C/g%3E%3C/svg%3E") repeat-x 50% 0/140px 46px}
+h1,h2,.fr{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.boton{font-weight:700;font-size:19px;min-height:58px;padding:0 1.6em;border:0;border-radius:14px;color:#fff;background:linear-gradient(#c52a38,var(--arandano));outline:2px dashed #f3c76a99;outline-offset:-7px;box-shadow:0 10px 20px rgb(0 0 0/.3),inset 0 1px 0 #ffffff40}
+.boton:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.suave{background:transparent;color:var(--nieve);box-shadow:inset 0 0 0 2px #f3efe466;outline:0;font-weight:600}
+.liga{background:none;border:0;color:#cfd8d2;font-size:15px;font-weight:600;padding:8px 10px;border-radius:8px}
+.liga:hover{color:#fff;background:#ffffff12}
+[hidden]{display:none!important}
+.pant{position:relative;z-index:1}
+/* inicio y avisos */
+.centro{max-width:880px;margin:0 auto;padding:clamp(20px,5vh,56px) 24px 48px;text-align:center}
+.antes{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:500;font-size:22px;color:var(--oro);margin:0 0 6px}
+.centro h1{font-size:clamp(42px,7vw,72px)}
+.centro .lead{font-size:19px;color:#dfe6e1;margin:14px auto 0;max-width:34em}
+.equipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:36px 0 18px;text-align:left}
+.equipo{background:var(--papel);color:var(--tinta);border-radius:18px;padding:20px 22px 22px;box-shadow:0 14px 24px rgb(0 0 0/.3);border-top:8px solid var(--c)}
+.equipo label{display:block;font-size:14px;font-weight:600;color:var(--suave)}
+.equipo input{width:100%;font:inherit;font-family:Fraunces,Georgia,serif;font-weight:750;font-size:32px;color:var(--ct);border:0;border-bottom:2px solid var(--raya);background:transparent;padding:2px 2px 4px;border-radius:0}
+.equipo input:focus{outline:none;border-bottom-color:var(--ct)}
+.miembros{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:30px}
+.miembros span{background:#f1ebdd;border-radius:99px;padding:3px 12px;font-size:15px}
+.miembros em{color:var(--suave);font-size:15px}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+.prueba{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:10px;background:var(--oro);color:var(--tinta);font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px}
+/* tablero */
+#tablero{height:calc(100dvh - 46px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 2.2vw 1vh}
+.marcador{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2vw;padding:.4vh 0 2vh}
+.eq{display:flex;align-items:center;justify-content:space-between;gap:1.2vw;padding:1.2vh 1.6vw;border-radius:18px;background:#ffffff0d;box-shadow:inset 0 0 0 2px #ffffff1a;transition:box-shadow .3s,background .3s}
+.eq.b{flex-direction:row-reverse}
+.eq .n{font-weight:700;font-size:min(2.3vw,3.8vh);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq .p{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:min(5vw,8vh);line-height:1;color:var(--c);font-variant-numeric:tabular-nums}
+.eq.toca{background:#ffffff14;box-shadow:inset 0 0 0 3px var(--c),0 0 36px -8px var(--c)}
+.turno{text-align:center;line-height:1.2}
+.turno .r{font-size:min(1.5vw,2.4vh);color:#cfd8d2}
+.turno .q{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:min(2.6vw,4.2vh);color:var(--c);white-space:nowrap}
+.tabla{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));gap:1.6vh 1.2vw;min-height:0}
+.cat{text-align:center;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:min(2.5vw,3.8vh);padding:0 0 .8vh;border-bottom:2px solid #e0b04f66;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:1vh}.pie span{margin-left:auto}
+/* casillas: regalos (por omisión) */
+.casilla{position:relative;border:0;border-radius:12px;color:var(--tinta);background:var(--env);box-shadow:0 10px 18px rgb(0 0 0/.32),inset 0 -7px 0 rgb(0 0 0/.14);overflow:hidden;display:grid;place-items:center;transition:transform .15s,box-shadow .15s}
+.casilla:not(.hecha):hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 16px 24px rgb(0 0 0/.36),inset 0 -7px 0 rgb(0 0 0/.14)}
+.casilla::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:13%;transform:translateX(-50%);background:var(--lis)}
+.casilla::after{content:'';position:absolute;left:0;right:0;top:50%;height:17%;transform:translateY(-50%);background:var(--lis)}
+.casilla .mono{position:absolute;z-index:1;top:3%;left:50%;width:30%;max-width:70px;transform:translateX(-50%);color:var(--lis)}
+.casilla .val{position:relative;z-index:2;background:var(--papel);padding:.12em .6em .18em;border-radius:7px;font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:min(3.2vw,5.4vh);line-height:1.1;transform:rotate(-4deg);box-shadow:0 4px 8px rgb(0 0 0/.28)}
+.k0{--env:repeating-linear-gradient(45deg,#c02533 0 16px,#a91d2a 16px 32px);--lis:#f0c75e}
+.k1{--env:radial-gradient(circle,#ffffff30 0 3px,#0000 3.5px) 0 0/24px 24px,#1d6a4e;--lis:#ef5560}
+.k2{--env:repeating-linear-gradient(-45deg,#f7f0e1 0 14px,#ebdec3 14px 28px);--lis:#b8212f}
+.k3{--env:radial-gradient(circle,#ffffff38 0 2.5px,#0000 3px) 0 0/18px 18px,#c99231;--lis:#1d6a4e}
+.casilla.hecha{background:none;box-shadow:inset 0 0 0 2px #ffffff1f;cursor:default;color:var(--nieve);transform:none}
+.casilla.hecha::before,.casilla.hecha::after,.casilla.hecha .mono{display:none}
+.hecha .val{display:none}
+.hecha .quien{font-weight:700;font-size:min(1.7vw,2.8vh);color:var(--c,#9fb0a7);text-align:center;line-height:1.2}
+.hecha .quien small{display:block;font-weight:500;opacity:.75;font-size:.8em}
+/* variante: etiquetas */
+.v-etiquetas .casilla:not(.hecha){background:var(--papel);border-radius:0 0 10px 10px;clip-path:polygon(18% 0,82% 0,100% 22%,100% 100%,0 100%,0 22%);box-shadow:none}
+.v-etiquetas .casilla:not(.hecha)::before{width:14px;height:14px;top:7%;bottom:auto;border-radius:50%;background:var(--pino);box-shadow:0 0 0 4px var(--oro)}
+.v-etiquetas .casilla:not(.hecha)::after{inset:22% 8px 8px;height:auto;transform:none;background:none;border:1px dashed var(--raya)}
+.v-etiquetas .casilla .mono{display:none}
+.v-etiquetas .casilla .val{background:none;box-shadow:none;transform:none;color:var(--arandano);font-size:min(3.8vw,6.4vh);margin-top:8%}
+/* variante: clásico */
+.v-clasico .casilla:not(.hecha){background:linear-gradient(#17614a,#0f4634);box-shadow:inset 0 0 0 2px #e0b04f99,0 8px 16px rgb(0 0 0/.3)}
+.v-clasico .casilla:not(.hecha)::before,.v-clasico .casilla:not(.hecha)::after,.v-clasico .casilla .mono{display:none}
+.v-clasico .casilla .val{background:none;box-shadow:none;transform:none;color:var(--oro);font-size:min(4.2vw,7vh);text-shadow:0 3px 0 rgb(0 0 0/.35)}
+/* la pregunta */
+#ver{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:4vh 5vw;background:rgb(4 20 15/.74);backdrop-filter:blur(6px)}
+.hoja:focus{outline:none}.hoja{position:relative;width:min(1400px,100%);max-height:92dvh;overflow:auto;background:var(--papel);color:var(--tinta);border-radius:22px;padding:4.5vh 5vw 4vh;display:grid;gap:3.4vh;text-align:center;box-shadow:0 30px 70px rgb(0 0 0/.5);animation:abre .4s cubic-bezier(.2,1.25,.4,1)}
+.hoja::before{content:'';position:absolute;inset:12px;border:1.5px dashed var(--raya);border-radius:14px;pointer-events:none}
+@keyframes abre{from{transform:scale(.6) rotate(-2deg);opacity:0}}
+.hoja .arriba{display:flex;justify-content:center;align-items:center;gap:.8em;font-weight:700;color:var(--suave);font-size:min(2vw,3.2vh)}
+.hoja .arriba b{font-family:Fraunces,Georgia,serif;color:var(--arandano);font-size:1.25em}
+.hoja .preg{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:650;font-size:var(--tam);line-height:1.15;text-wrap:balance;margin:0;overflow-wrap:anywhere}
+.hoja .resp{font-family:Fraunces,Georgia,serif;font-weight:750;color:var(--arandano);font-size:calc(var(--tam)*.82);line-height:1.15;overflow-wrap:anywhere;animation:abre .3s ease-out}
+.hoja .resp small{display:block;font-family:Figtree,sans-serif;font-weight:600;font-size:min(1.6vw,2.6vh);color:var(--suave);margin-bottom:.4vh}
+.hoja .quien{font-weight:700;font-size:min(2.2vw,3.4vh);color:var(--ct)}
+.hoja .botones{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2vw}
+.hoja .botones button{font-weight:700;font-size:min(1.9vw,3vh);min-height:max(56px,8vh);padding:0 1.5em;border:0;border-radius:16px}
+.b-ver{background:var(--tinta);color:#fff}
+.b-si{background:var(--c);color:#1d1418;box-shadow:0 6px 14px rgb(0 0 0/.18)}
+.b-no{background:#ebe3d2;color:var(--tinta)}
+.hoja .cerrar{position:absolute;z-index:1;top:20px;right:22px;background:none;border:0;color:var(--suave);font-size:15px;font-weight:600;padding:8px 10px;border-radius:8px}
+.hoja .tecla{font-size:13px;color:var(--suave)}
+/* entre rondas y final */
+.grande{font-size:clamp(48px,9vw,110px)!important}
+.marcas{display:flex;justify-content:center;gap:5vw;margin:5vh 0 1vh}
+.marcas div{min-width:200px}.marcas .n{font-weight:700;font-size:22px}.marcas .p{font-family:Fraunces,Georgia,serif;font-weight:750;font-size:clamp(48px,7vw,88px);color:var(--c);line-height:1}
+.ganador .p{text-shadow:0 0 30px var(--c)}
+.regalo{width:clamp(110px,16vh,170px);margin:0 auto 2vh;display:block;filter:drop-shadow(0 14px 18px rgb(0 0 0/.35));animation:abre .7s cubic-bezier(.3,1.5,.5,1)}
+@media(prefers-reduced-motion:reduce){body::before,.hoja,.resp,.regalo{animation:none}.casilla{transition:none}}
+@media(max-width:700px){.equipos{grid-template-columns:1fr}.marcas{gap:24px}.marcas div{min-width:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mono" viewBox="0 0 60 30"><path d="M30 22C24 8 6 2 4 12c-2 9 16 10 26 10zM30 22c6-14 24-20 26-10 2 9-16 10-26 10z" fill="currentColor"/><path d="M30 22C24 8 6 2 4 12c-2 9 16 10 26 10zM30 22c6-14 24-20 26-10 2 9-16 10-26 10z" fill="#000" opacity=".12" transform="translate(0 2)"/><circle cx="30" cy="22" r="5" fill="currentColor"/></symbol>
+  <symbol id="caja" viewBox="0 0 120 120"><path d="M60 30c-8-16-30-18-30-6 0 9 18 8 30 6zM60 30c8-16 30-18 30-6 0 9-18 8-30 6z" fill="none" stroke="#e0b04f" stroke-width="6" stroke-linejoin="round"/><rect x="16" y="46" width="88" height="62" rx="5" fill="#b8212f"/><rect x="10" y="32" width="100" height="20" rx="5" fill="#c92e3c"/><rect x="53" y="32" width="14" height="76" fill="#e0b04f"/><rect x="16" y="52" width="88" height="5" fill="#000" opacity=".15"/><circle cx="60" cy="31" r="6" fill="#e0b04f"/></symbol>
+</svg>
+<div class="luces" aria-hidden="true"></div>
+
+<section class="pant" id="aviso"><div class="centro">
+  <p class="antes">Jeopardy navideño</p>
+  <h1 id="avisoT">Abriendo los regalos…</h1>
+  <p class="lead" id="avisoP">Leyendo las preguntas.</p>
+  <div class="acciones"><button class="boton" id="reintentar" hidden>Intentar otra vez</button></div>
+</div></section>
+
+<section class="pant" id="inicio" hidden><div class="centro">
+  <p class="antes">Jeopardy navideño</p>
+  <h1>Arma los equipos</h1>
+  <p class="lead" id="resumen"></p>
+  <div class="equipos">
+    <div class="equipo e0"><label for="n0">Equipo 1</label><input id="n0" maxlength="24" value="Renos" autocomplete="off"><div class="miembros" id="m0"></div></div>
+    <div class="equipo e1"><label for="n1">Equipo 2</label><input id="n1" maxlength="24" value="Duendes" autocomplete="off"><div class="miembros" id="m1"></div></div>
+  </div>
+  <button class="liga" id="repartir">Repartir al azar otra vez</button>
+  <div class="acciones">
+    <button class="boton" id="empezar">Empezar el juego</button>
+    <button class="boton" id="seguir" hidden>Seguir la partida</button>
+    <button class="boton suave" id="nueva" hidden>Empezar de nuevo</button>
+  </div>
+</div></section>
+
+<section class="pant" id="tablero" hidden>
+  <div class="marcador">
+    <div class="eq a e0" id="eq0"><span class="n"></span><span class="p"></span></div>
+    <div class="turno" id="turno"><div class="r"></div><div class="q"></div></div>
+    <div class="eq b e1" id="eq1"><span class="n"></span><span class="p"></span></div>
+  </div>
+  <div class="tabla" id="tabla"></div>
+  <div class="pie">
+    <button class="liga" id="deshacer">Deshacer la última</button>
+    <span>
+      <button class="liga" id="completa">Pantalla completa</button>
+      <button class="liga" id="aInicio">Equipos</button>
+    </span>
+  </div>
+</section>
+
+<section class="pant" id="entre" hidden><div class="centro">
+  <p class="antes" id="entreA"></p>
+  <h1 class="grande" id="entreT"></h1>
+  <p class="lead">Ahora todo vale doble.</p>
+  <div class="marcas" id="entreM"></div>
+  <div class="acciones"><button class="boton" id="sigRonda"></button></div>
+  <button class="liga" id="deshacer2">Deshacer la última</button>
+</div></section>
+
+<section class="pant" id="final" hidden><div class="centro">
+  <svg class="regalo" viewBox="0 0 120 120" aria-hidden="true"><use href="#caja"/></svg>
+  <p class="antes">Se acabaron los regalos</p>
+  <h1 class="grande" id="finalT"></h1>
+  <div class="marcas" id="finalM"></div>
+  <p class="lead" id="finalE"></p>
+  <div class="acciones"><button class="boton suave" id="otraVez">Nueva partida</button></div>
+  <button class="liga" id="deshacer3">Deshacer la última</button>
+</div></section>
+
+<div id="ver" hidden role="dialog" aria-modal="true" aria-labelledby="preg"><div class="hoja" id="hoja" tabindex="-1"></div></div>
+
+<script>
+{
+  const NUBE = 'https://zyuwghznifofdkaiozfb.supabase.co/rest/v1/rpc/jeopardy_leer';
+  const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; leer pide además la llave del anfitrión
+  const NOMBRES = ['Esfera', 'Estrella', 'Campana', 'Bastón', 'Trineo', 'Nochebuena', 'Muérdago', 'Calcetín', 'Piñata', 'Ponche', 'Galleta', 'Pino', 'Corona', 'Vela', 'Nieve', 'Rosca', 'Tamal', 'Posada', 'Villancico', 'Moño', 'Chimenea', 'Belén', 'Listón', 'Buñuelo'];
+  const POR_RONDA = 6;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const revolver = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const miles = n => n.toLocaleString('es-MX');
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const DEMO = location.hash === '#demo' || hash.has('demo');
+  const CLAVE = hash.get('k');
+  const K = 'jeopardy.partida.' + (DEMO ? 'demo' : 'real');
+  const estilo = new URLSearchParams(location.search).get('estilo');
+  if (estilo) document.body.classList.add('v-' + estilo.replace(/\W/g, ''));
+  const ls = {
+    get: () => { try { return JSON.parse(localStorage.getItem(K)); } catch { return null; } },
+    set: v => { try { localStorage.setItem(K, JSON.stringify(v)); } catch {} },
+    del: () => { try { localStorage.removeItem(K); } catch {} },
+  };
+
+  let G = new Map();   // grupo -> {1:{p,r},2:{p,r},3:{p,r}}
+  let JUG = [];        // nombres de quienes mandaron
+  let P = null;        // la partida: {equipos, miembros, inicio, rondas:[[grupo…]…], ronda, hist:[{id, gano}]}
+  let reparto = [[], []];
+
+  const pantalla = id => { for (const s of ['aviso', 'inicio', 'tablero', 'entre', 'final']) $(s).hidden = s !== id; };
+  const aviso = (t, p, reintento) => { $('avisoT').textContent = t; $('avisoP').textContent = p; $('reintentar').hidden = !reintento; pantalla('aviso'); };
+
+  // ---------- cuentas (todo se saca del historial, así deshacer es quitar el último) ----------
+  const rondaDe = g => P.rondas.findIndex(r => r.includes(g));
+  const valor = id => { const [g, n] = id.split(':'); return +n * 100 * (rondaDe(g) + 1); };
+  const jugada = id => P.hist.find(h => h.id === id);
+  const puntos = e => P.hist.reduce((s, h) => s + (h.gano === e ? valor(h.id) : 0), 0);
+  const toca = () => (P.inicio + P.hist.length) % 2;
+  const completa = r => P.rondas[r].every(g => [1, 2, 3].every(n => jugada(g + ':' + n)));
+  const nombreCol = g => NOMBRES[P.orden.indexOf(g) % NOMBRES.length];
+  const guardar = () => ls.set(P);
+
+  // ---------- leer preguntas ----------
+  async function cargar() {
+    if (DEMO) return usar(DEMO_DATOS());
+    if (!CLAVE) return aviso('Este link es de quien organiza', 'Para mandar tus preguntas entra a joosemau-beep.github.io/jeopardy');
+    aviso('Abriendo los regalos…', 'Leyendo las preguntas.');
+    try {
+      const r = await fetch(NUBE, { method: 'POST', headers: { apikey: LLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_clave: CLAVE }), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+      if (r.status === 400) return aviso('Esta llave no sirve', 'Revisa que copiaste el link del anfitrión completo, con todo lo que va después de #.');
+      if (!r.ok) throw new Error(r.status);
+      usar(await r.json());
+    } catch { aviso('No se pudieron leer las preguntas', 'Revisa el internet y vuelve a intentar.', true); }
+  }
+  function usar(d) {
+    G = new Map();
+    for (const q of d.preguntas || []) { if (!G.has(q.g)) G.set(q.g, {}); G.get(q.g)[q.n] = { p: q.p, r: q.r }; }
+    for (const [g, v] of G) if (!(v[1] && v[2] && v[3])) G.delete(g);
+    JUG = (d.jugadores || []).map(String);
+    const guardada = ls.get();
+    if (guardada && guardada.rondas) {
+      guardada.rondas = guardada.rondas.map(r => r.filter(g => G.has(g))).filter(r => r.length);
+      guardada.hist = guardada.hist.filter(h => G.has(h.id.split(':')[0]));
+      P = guardada.rondas.length ? guardada : null;
+    }
+    if (!G.size) return aviso('Todavía no hay preguntas', 'Cuando tus amigos manden las suyas, recarga esta página.', true);
+    reparto = P ? P.miembros : partir();
+    verInicio();
+  }
+  const partir = () => { const t = revolver(JUG), m = Math.ceil(t.length / 2); return [t.slice(0, m), t.slice(m)]; };
+
+  // ---------- inicio ----------
+  function verInicio() {
+    const nR = Math.ceil(G.size / POR_RONDA);
+    $('resumen').textContent = `${JUG.length || G.size} ${(JUG.length || G.size) === 1 ? 'persona mandó' : 'personas mandaron'} ${G.size * 3} preguntas · ${nR} ${nR === 1 ? 'ronda' : 'rondas'}.${JUG.length > 1 ? ' Ya están repartidos mitad y mitad; cámbiale el nombre a los equipos si quieres.' : ''}`;
+    if (P) { $('n0').value = P.equipos[0]; $('n1').value = P.equipos[1]; }
+    pintarMiembros();
+    $('empezar').hidden = !!P; $('seguir').hidden = !P; $('nueva').hidden = !P;
+    $('nueva').textContent = 'Empezar de nuevo';
+    if (P) $('seguir').textContent = `Seguir la partida · ${P.equipos[0]} ${miles(puntos(0))} – ${miles(puntos(1))} ${P.equipos[1]}`;
+    pantalla('inicio');
+  }
+  function pintarMiembros() {
+    [0, 1].forEach(e => {
+      const m = reparto[e] || [];
+      $('m' + e).innerHTML = m.length ? m.map(n => `<span>${esc(n)}</span>`).join('') : '<em>Sin nombres todavía</em>';
+    });
+    $('repartir').hidden = JUG.length < 2;
+  }
+  const nombreEq = e => ($('n' + e).value.trim() || (e ? 'Duendes' : 'Renos')).slice(0, 24);
+  function empezar() {
+    const ids = revolver([...G.keys()]), nR = Math.ceil(ids.length / POR_RONDA);
+    const rondas = [...Array(nR)].map(() => []);
+    ids.forEach((g, i) => rondas[i % nR].push(g));
+    P = { equipos: [nombreEq(0), nombreEq(1)], miembros: reparto, inicio: Math.random() < .5 ? 0 : 1, orden: ids, rondas, ronda: 0, hist: [] };
+    guardar(); verTablero();
+  }
+  $('repartir').onclick = () => { reparto = partir(); if (P) { P.miembros = reparto; guardar(); } pintarMiembros(); };
+  $('empezar').onclick = empezar;
+  $('seguir').onclick = () => { P.equipos = [nombreEq(0), nombreEq(1)]; guardar(); seguir(); };
+  $('nueva').onclick = () => {
+    if ($('nueva').dataset.seguro !== '1') { $('nueva').dataset.seguro = '1'; $('nueva').textContent = '¿Seguro? Se borra el marcador. Toca otra vez'; return; }
+    delete $('nueva').dataset.seguro; ls.del(); P = null; reparto = partir(); verInicio();
+  };
+  $('reintentar').onclick = cargar;
+
+  // ---------- tablero ----------
+  function seguir() {
+    if (completa(P.ronda)) { if (P.ronda < P.rondas.length - 1) return verEntre(); return verFinal(); }
+    verTablero();
+  }
+  function verTablero() {
+    const t = toca(), cols = P.rondas[P.ronda];
+    [0, 1].forEach(e => { const el = $('eq' + e); el.querySelector('.n').textContent = P.equipos[e]; el.querySelector('.p').textContent = miles(puntos(e)); el.classList.toggle('toca', e === t); });
+    const tu = $('turno'); tu.className = 'turno e' + t;
+    tu.querySelector('.r').textContent = P.rondas.length > 1 ? `Ronda ${P.ronda + 1} de ${P.rondas.length}${P.ronda ? ' · vale x' + (P.ronda + 1) : ''}` : 'Escoge un regalo';
+    tu.querySelector('.q').textContent = 'Le toca a ' + P.equipos[t];
+    const tabla = $('tabla'); tabla.style.setProperty('--cols', cols.length);
+    let h = cols.map(g => `<div class="cat">${esc(nombreCol(g))}</div>`).join('');
+    for (const n of [1, 2, 3]) h += cols.map((g, i) => {
+      const id = g + ':' + n, j = jugada(id), v = miles(valor(id));
+      if (j) return `<button class="casilla hecha${j.gano === null ? '' : ' e' + j.gano}" disabled aria-label="Ya se jugó"><span class="quien">${j.gano === null ? 'Nadie' : esc(P.equipos[j.gano])}<small>${j.gano === null ? v : '+' + v}</small></span></button>`;
+      return `<button class="casilla k${i % 4}" data-id="${esc(id)}" aria-label="${esc(nombreCol(g))} por ${v}"><svg class="mono" viewBox="0 0 60 30" aria-hidden="true"><use href="#mono"/></svg><span class="val">${v}</span></button>`;
+    }).join('');
+    tabla.innerHTML = h;
+    $('deshacer').hidden = !P.hist.length;
+    pantalla('tablero');
+  }
+  $('tabla').onclick = e => { const b = e.target.closest('.casilla[data-id]'); if (b) abrir(b.dataset.id); };
+
+  // ---------- la pregunta ----------
+  let abierta = null; // {id, paso: 'preg' | 'resp' | 'robo'}
+  const tam = s => s.length < 60 ? 'min(5.4vw,8.8vh)' : s.length < 140 ? 'min(4.3vw,7vh)' : s.length < 260 ? 'min(3.3vw,5.4vh)' : 'min(2.6vw,4.2vh)';
+  function abrir(id) { abierta = { id, paso: 'preg' }; pintarHoja(); $('ver').hidden = false; $('hoja').focus(); }
+  function pintarHoja() {
+    const { id, paso } = abierta, [g, n] = id.split(':'), q = G.get(g)[n], v = miles(valor(id));
+    const t = toca(), o = 1 - t, eq = P.equipos;
+    let h = `<button class="cerrar" data-a="cerrar">Cerrar sin jugar · Esc</button>
+      <div class="arriba"><span>${esc(nombreCol(g))}</span><b>${v}</b><span>${['', 'Fácil', 'Media', 'Difícil'][n]}</span></div>
+      <p class="preg" id="preg" style="--tam:${tam(q.p)}">${esc(q.p)}</p>`;
+    if (paso === 'preg') h += `<div class="quien e${t}">Contesta ${esc(eq[t])}</div><div class="botones"><button class="b-ver" data-a="ver">Ver respuesta</button></div><div class="tecla">Espacio para ver la respuesta</div>`;
+    else {
+      h += `<div class="resp" style="--tam:${tam(q.p)}"><small>Respuesta</small>${esc(q.r)}</div>`;
+      if (paso === 'resp') h += `<div class="botones"><button class="b-si e${t}" data-a="gana" data-e="${t}">Acertó ${esc(eq[t])} · +${v}</button><button class="b-no" data-a="robo">Falló</button></div>`;
+      else h += `<div class="quien e${o}">¿Roba ${esc(eq[o])}?</div><div class="botones"><button class="b-si e${o}" data-a="gana" data-e="${o}">Acertó ${esc(eq[o])} · +${v}</button><button class="b-no" data-a="gana" data-e="">Nadie acertó</button></div>`;
+    }
+    $('hoja').innerHTML = h;
+  }
+  function cerrar() { $('ver').hidden = true; abierta = null; }
+  function anotar(gano) {
+    P.hist.push({ id: abierta.id, gano }); guardar(); cerrar(); seguir();
+  }
+  $('hoja').onclick = e => {
+    const b = e.target.closest('button[data-a]'); if (!b || !abierta) return;
+    const a = b.dataset.a;
+    if (a === 'cerrar') return cerrar();
+    if (a === 'ver') { abierta.paso = 'resp'; pintarHoja(); return $('hoja').focus(); }
+    if (a === 'robo') { abierta.paso = 'robo'; pintarHoja(); return $('hoja').focus(); }
+    if (a === 'gana') anotar(b.dataset.e === '' ? null : +b.dataset.e);
+  };
+  $('ver').onclick = e => { if (e.target === $('ver')) cerrar(); };
+  addEventListener('keydown', e => {
+    if (!abierta) return;
+    if (e.key === 'Escape') { e.preventDefault(); cerrar(); }
+    else if (e.key === ' ' && abierta.paso === 'preg') { e.preventDefault(); abierta.paso = 'resp'; pintarHoja(); $('hoja').focus(); }
+  });
+
+  // ---------- deshacer, rondas y final ----------
+  function deshacer() {
+    const h = P.hist.pop(); if (!h) return;
+    P.ronda = rondaDe(h.id.split(':')[0]); guardar(); verTablero();
+  }
+  ['deshacer', 'deshacer2', 'deshacer3'].forEach(i => $(i).onclick = deshacer);
+  const marcas = (el, ganador) => { el.innerHTML = [0, 1].map(e => `<div class="e${e}${ganador === e ? ' ganador' : ''}"><div class="n">${esc(P.equipos[e])}</div><div class="p">${miles(puntos(e))}</div></div>`).join(''); };
+  function verEntre() {
+    const r = P.ronda + 2;
+    $('entreA').textContent = `Terminó la ronda ${P.ronda + 1}`;
+    $('entreT').textContent = `Ronda ${r}`;
+    $('entre').querySelector('.lead').textContent = r === 2 ? 'Ahora todo vale doble.' : `Ahora todo vale ${r} veces.`;
+    $('sigRonda').textContent = `Empezar la ronda ${r}`;
+    marcas($('entreM')); pantalla('entre');
+  }
+  $('sigRonda').onclick = () => { P.ronda++; guardar(); verTablero(); };
+  function verFinal() {
+    const a = puntos(0), b = puntos(1), g = a === b ? null : a > b ? 0 : 1;
+    $('finalT').textContent = g === null ? '¡Empate!' : `¡Ganan ${P.equipos[g]}!`;
+    $('finalT').className = 'grande' + (g === null ? '' : ' e' + g);
+    $('finalT').style.color = g === null ? '' : 'var(--c)';
+    marcas($('finalM'), g);
+    const m = g === null ? [] : P.miembros[g] || [];
+    $('finalE').textContent = m.length ? 'Felicidades a ' + new Intl.ListFormat('es', { type: 'conjunction' }).format(m) + '.' : '';
+    pantalla('final');
+  }
+  $('otraVez').onclick = () => { ls.del(); P = null; reparto = partir(); verInicio(); };
+  $('aInicio').onclick = verInicio;
+  $('completa').onclick = () => { const d = document; (d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen?.())?.catch?.(() => {}); };
+
+  // ---------- modo de prueba: preguntas de mentira, no toca la nube ----------
+  function DEMO_DATOS() {
+    document.body.insertAdjacentHTML('beforeend', '<div class="prueba">Modo de prueba · preguntas de ejemplo</div>');
+    const g = [
+      [['¿Cuántos renos jalan el trineo de Santa, contando a Rodolfo?', '9'], ['¿De qué país es la tradición del árbol de Navidad?', 'Alemania'], ['¿Qué embajador llevó la flor de Nochebuena a Estados Unidos?', 'Joel Poinsett']],
+      [['¿De qué color es la nariz de Rodolfo?', 'Roja'], ['¿Cuántas posadas se celebran antes de Navidad?', 'Nueve, del 16 al 24 de diciembre'], ['¿Qué se celebra en México el 28 de diciembre?', 'El Día de los Santos Inocentes']],
+      [['¿Qué va escondido dentro de la rosca de Reyes?', 'Un muñequito del Niño Dios'], ['¿Qué día se parte la rosca de Reyes?', 'El 6 de enero'], ['Si te sale el muñequito, ¿qué te toca hacer y cuándo?', 'Invitar los tamales el 2 de febrero, Día de la Candelaria']],
+      [['¿Qué personaje verde odia la Navidad?', 'El Grinch'], ['¿Cómo se llaman los tres Reyes Magos?', 'Melchor, Gaspar y Baltasar'], ['¿En qué año se estrenó «Mi pobre angelito»?', '1990']],
+      [['¿Qué se rompe en las posadas?', 'La piñata'], ['¿Qué fruta parecida a una manzanita lleva el ponche?', 'El tejocote'], ['¿Cuántos picos tiene la piñata tradicional y qué representan?', 'Siete: los pecados capitales']],
+      [['¿Qué se le deja a Santa en la noche de Navidad?', 'Galletas y leche'], ['¿Cómo se llama Santa Claus en Francia?', 'Père Noël'], ['¿Qué obispo de Mira inspiró a Santa Claus?', 'San Nicolás']],
+      [['¿Debajo de qué planta se besan en Navidad?', 'El muérdago'], ['¿En qué ciudad nació Jesús según la tradición?', 'Belén'], ['¿Cuántos regalos se dan en total en la canción «Los doce días de Navidad»?', '364']],
+      [['¿Qué día es Nochebuena?', 'El 24 de diciembre'], ['¿Qué ballet navideño tiene un Rey de los Ratones?', 'El Cascanueces'], ['¿Quién compuso la música de «El Cascanueces»?', 'Piotr Ilich Chaikovski']],
+    ];
+    return {
+      preguntas: g.flatMap((t, i) => t.map(([p, r], n) => ({ g: 'demo' + i, n: n + 1, p, r }))),
+      jugadores: ['Ana', 'Beto', 'Caro', 'Diego', 'Eli', 'Fer', 'Gaby', 'Hugo'],
+    };
+  }
+
+  cargar();
+}
+</script>
+</body>
+</html>

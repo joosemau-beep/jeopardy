@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
 .tabla{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));gap:1.6vh 1.2vw;min-height:0}
 .cat{text-align:center;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:min(2.5vw,3.8vh);padding:0 0 .8vh;border-bottom:2px solid #e0b04f66;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pie{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:1vh}.pie span{margin-left:auto}
-/* casillas: regalos (por omisión) */
+/* casillas: regalos envueltos */
 .casilla{position:relative;border:0;border-radius:12px;color:var(--tinta);background:var(--env);box-shadow:0 10px 18px rgb(0 0 0/.32),inset 0 -7px 0 rgb(0 0 0/.14);overflow:hidden;display:grid;place-items:center;transition:transform .15s,box-shadow .15s}
 .casilla:not(.hecha):hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 16px 24px rgb(0 0 0/.36),inset 0 -7px 0 rgb(0 0 0/.14)}
 .casilla::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:13%;transform:translateX(-50%);background:var(--lis)}
@@ -79,16 +79,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
 .hecha .val{display:none}
 .hecha .quien{font-weight:700;font-size:min(1.7vw,2.8vh);color:var(--c,#9fb0a7);text-align:center;line-height:1.2}
 .hecha .quien small{display:block;font-weight:500;opacity:.75;font-size:.8em}
-/* variante: etiquetas */
-.v-etiquetas .casilla:not(.hecha){background:var(--papel);border-radius:0 0 10px 10px;clip-path:polygon(18% 0,82% 0,100% 22%,100% 100%,0 100%,0 22%);box-shadow:none}
-.v-etiquetas .casilla:not(.hecha)::before{width:14px;height:14px;top:7%;bottom:auto;border-radius:50%;background:var(--pino);box-shadow:0 0 0 4px var(--oro)}
-.v-etiquetas .casilla:not(.hecha)::after{inset:22% 8px 8px;height:auto;transform:none;background:none;border:1px dashed var(--raya)}
-.v-etiquetas .casilla .mono{display:none}
-.v-etiquetas .casilla .val{background:none;box-shadow:none;transform:none;color:var(--arandano);font-size:min(3.8vw,6.4vh);margin-top:8%}
-/* variante: clásico */
-.v-clasico .casilla:not(.hecha){background:linear-gradient(#17614a,#0f4634);box-shadow:inset 0 0 0 2px #e0b04f99,0 8px 16px rgb(0 0 0/.3)}
-.v-clasico .casilla:not(.hecha)::before,.v-clasico .casilla:not(.hecha)::after,.v-clasico .casilla .mono{display:none}
-.v-clasico .casilla .val{background:none;box-shadow:none;transform:none;color:var(--oro);font-size:min(4.2vw,7vh);text-shadow:0 3px 0 rgb(0 0 0/.35)}
 /* la pregunta */
 #ver{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:4vh 5vw;background:rgb(4 20 15/.74);backdrop-filter:blur(6px)}
 .hoja:focus{outline:none}.hoja{position:relative;width:min(1400px,100%);max-height:92dvh;overflow:auto;background:var(--papel);color:var(--tinta);border-radius:22px;padding:4.5vh 5vw 4vh;display:grid;gap:3.4vh;text-align:center;box-shadow:0 30px 70px rgb(0 0 0/.5);animation:abre .4s cubic-bezier(.2,1.25,.4,1)}
@@ -198,8 +188,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
   const DEMO = location.hash === '#demo' || hash.has('demo');
   const CLAVE = hash.get('k');
   const K = 'jeopardy.partida.' + (DEMO ? 'demo' : 'real');
-  const estilo = new URLSearchParams(location.search).get('estilo');
-  if (estilo) document.body.classList.add('v-' + estilo.replace(/\W/g, ''));
   const ls = {
     get: () => { try { return JSON.parse(localStorage.getItem(K)); } catch { return null; } },
     set: v => { try { localStorage.setItem(K, JSON.stringify(v)); } catch {} },

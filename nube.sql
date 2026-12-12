@@ -1,6 +1,6 @@
 -- Jeopardy: cada quien manda su nombre y 3 preguntas (fácil, media, difícil).
 -- Vive en la nube de Belugas, en tablas aparte: no toca nada del equipo.
--- El nombre y las preguntas van en tablas separadas y sin nada que las una: nadie sabe quién escribió qué.
+-- El nombre y las preguntas van en tablas separadas (desde nube-nombres.sql el nombre guarda el grupo de sus preguntas).
 -- Nadie entra directo a las tablas: la página solo puede llamar jeopardy_enviar (mandar, nunca leer).
 -- ponytail: el orden en que se guardan las filas podría emparejar nombre y preguntas si alguien
 -- lee la base con la llave de dueño; si hace falta, revolver al leer o borrar jugadores antes del juego.

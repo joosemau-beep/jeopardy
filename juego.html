@@ -62,10 +62,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
 .turno .q{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:min(2.6vw,4.2vh);color:var(--c);white-space:nowrap}
 .tabla{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));gap:1.6vh 1.2vw;min-height:0}
 .cat{text-align:center;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:min(2.5vw,3.8vh);padding:0 0 .8vh;border-bottom:2px solid #e0b04f66;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat.e0,.cat.e1{color:var(--c);border-bottom:3px solid var(--c)}
+.cat small{display:block;font-family:Figtree,system-ui,sans-serif;font-weight:600;font-size:.5em;color:#cfd8d2;overflow:hidden;text-overflow:ellipsis}
 .pie{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:1vh}.pie span{margin-left:auto}
 /* casillas: regalos envueltos */
 .casilla{position:relative;border:0;border-radius:12px;color:var(--tinta);background:var(--env);box-shadow:0 10px 18px rgb(0 0 0/.32),inset 0 -7px 0 rgb(0 0 0/.14);overflow:hidden;display:grid;place-items:center;transition:transform .15s,box-shadow .15s}
-.casilla:not(.hecha):hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 16px 24px rgb(0 0 0/.36),inset 0 -7px 0 rgb(0 0 0/.14)}
+.casilla.suya{opacity:.28;filter:saturate(.35);cursor:not-allowed;box-shadow:none}
+.casilla:not(.hecha):not(.suya):hover{transform:translateY(-4px) rotate(-.6deg);box-shadow:0 16px 24px rgb(0 0 0/.36),inset 0 -7px 0 rgb(0 0 0/.14)}
 .casilla::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:13%;transform:translateX(-50%);background:var(--lis)}
 .casilla::after{content:'';position:absolute;left:0;right:0;top:50%;height:17%;transform:translateY(-50%);background:var(--lis)}
 .casilla .mono{position:absolute;z-index:1;top:3%;left:50%;width:30%;max-width:70px;transform:translateX(-50%);color:var(--lis)}
@@ -196,7 +199,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
 
   let G = new Map();   // grupo -> {1:{p,r},2:{p,r},3:{p,r}}
   let JUG = [];        // nombres de quienes mandaron
-  let P = null;        // la partida: {equipos, miembros, inicio, rondas:[[grupo…]…], ronda, hist:[{id, gano}]}
+  let AUT = {};        // grupo -> nombre de quien lo escribió
+  let P = null;        // la partida: {v:2, equipos, miembros, inicio, orden, rondas:[[grupo…]…], ronda, hist:[{id, gano}]}
   let reparto = [[], []];
 
   const pantalla = id => { for (const s of ['aviso', 'inicio', 'tablero', 'entre', 'final']) $(s).hidden = s !== id; };
@@ -207,9 +211,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
   const valor = id => { const [g, n] = id.split(':'); return +n * 100 * (rondaDe(g) + 1); };
   const jugada = id => P.hist.find(h => h.id === id);
   const puntos = e => P.hist.reduce((s, h) => s + (h.gano === e ? valor(h.id) : 0), 0);
-  const toca = () => (P.inicio + P.hist.length) % 2;
+  // equipo contra equipo: cada columna es del equipo de quien la escribió (-1 si no se sabe: la pueden escoger los dos)
+  const equipoDe = (g, m = P.miembros) => m.findIndex(x => x.includes(AUT[g]));
+  const libres = e => P.rondas[P.ronda].filter(g => equipoDe(g) !== e).reduce((s, g) => s + [1, 2, 3].filter(n => !jugada(g + ':' + n)).length, 0);
+  // se turnan; si al que le toca ya no le quedan preguntas del otro equipo en esta ronda, sigue el otro
+  const toca = () => { const t = (P.inicio + P.hist.length) % 2; return libres(t) || !libres(1 - t) ? t : 1 - t; };
   const completa = r => P.rondas[r].every(g => [1, 2, 3].every(n => jugada(g + ':' + n)));
-  const nombreCol = g => NOMBRES[P.orden.indexOf(g) % NOMBRES.length];
+  const nombreCol = g => AUT[g] || NOMBRES[P.orden.indexOf(g) % NOMBRES.length];
   const guardar = () => ls.set(P);
 
   // ---------- leer preguntas ----------
@@ -229,8 +237,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
     for (const q of d.preguntas || []) { if (!G.has(q.g)) G.set(q.g, {}); G.get(q.g)[q.n] = { p: q.p, r: q.r }; }
     for (const [g, v] of G) if (!(v[1] && v[2] && v[3])) G.delete(g);
     JUG = (d.jugadores || []).map(String);
+    AUT = d.autores && typeof d.autores === 'object' ? d.autores : {};
     const guardada = ls.get();
-    if (guardada && guardada.rondas) {
+    if (guardada && guardada.v === 2 && guardada.rondas) { // las partidas de antes (con robo) no se retoman
       guardada.rondas = guardada.rondas.map(r => r.filter(g => G.has(g))).filter(r => r.length);
       guardada.hist = guardada.hist.filter(h => G.has(h.id.split(':')[0]));
       P = guardada.rondas.length ? guardada : null;
@@ -244,7 +253,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
   // ---------- inicio ----------
   function verInicio() {
     const nR = Math.ceil(G.size / POR_RONDA);
-    $('resumen').textContent = `${JUG.length || G.size} ${(JUG.length || G.size) === 1 ? 'persona mandó' : 'personas mandaron'} ${G.size * 3} preguntas · ${nR} ${nR === 1 ? 'ronda' : 'rondas'}.${JUG.length > 1 ? ' Ya están repartidos mitad y mitad; cámbiale el nombre a los equipos si quieres.' : ''}`;
+    $('resumen').textContent = `${JUG.length || G.size} ${(JUG.length || G.size) === 1 ? 'persona mandó' : 'personas mandaron'} ${G.size * 3} preguntas · ${nR} ${nR === 1 ? 'ronda' : 'rondas'}.${JUG.length > 1 ? ' Ya están repartidos mitad y mitad. Cada equipo contesta las preguntas que escribió el otro.' : ''}`;
     if (P) { $('n0').value = P.equipos[0]; $('n1').value = P.equipos[1]; }
     pintarMiembros();
     $('empezar').hidden = !!P; $('seguir').hidden = !P; $('nueva').hidden = !P;
@@ -257,17 +266,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
       const m = reparto[e] || [];
       $('m' + e).innerHTML = m.length ? m.map(n => `<span>${esc(n)}</span>`).join('') : '<em>Sin nombres todavía</em>';
     });
-    $('repartir').hidden = JUG.length < 2;
+    $('repartir').hidden = JUG.length < 2 || !!P; // a media partida no se cambian los equipos
   }
   const nombreEq = e => ($('n' + e).value.trim() || (e ? 'Duendes' : 'Renos')).slice(0, 24);
   function empezar() {
-    const ids = revolver([...G.keys()]), nR = Math.ceil(ids.length / POR_RONDA);
+    // cada ronda lleva columnas de los dos equipos, mitad y mitad (equipo 1 a la izquierda)
+    const ids = revolver([...G.keys()]), lado = e => ids.filter(g => equipoDe(g, reparto) === e);
+    const a = lado(0), b = lado(1), sin = lado(-1), mitad = POR_RONDA / 2;
+    const nR = Math.max(1, Math.ceil(a.length / mitad), Math.ceil(b.length / mitad), Math.ceil(ids.length / POR_RONDA));
     const rondas = [...Array(nR)].map(() => []);
-    ids.forEach((g, i) => rondas[i % nR].push(g));
-    P = { equipos: [nombreEq(0), nombreEq(1)], miembros: reparto, inicio: Math.random() < .5 ? 0 : 1, orden: ids, rondas, ronda: 0, hist: [] };
+    for (const lista of [a, b]) lista.forEach((g, i) => rondas[i % nR].push(g));
+    for (const g of sin) rondas.reduce((m, r) => r.length < m.length ? r : m).push(g);
+    P = { v: 2, equipos: [nombreEq(0), nombreEq(1)], miembros: reparto, inicio: Math.random() < .5 ? 0 : 1, orden: ids, rondas, ronda: 0, hist: [] };
     guardar(); verTablero();
   }
-  $('repartir').onclick = () => { reparto = partir(); if (P) { P.miembros = reparto; guardar(); } pintarMiembros(); };
+  $('repartir').onclick = () => { if (P) return; reparto = partir(); pintarMiembros(); };
   $('empezar').onclick = empezar;
   $('seguir').onclick = () => { P.equipos = [nombreEq(0), nombreEq(1)]; guardar(); seguir(); };
   $('nueva').onclick = () => {
@@ -288,9 +301,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
     tu.querySelector('.r').textContent = P.rondas.length > 1 ? `Ronda ${P.ronda + 1} de ${P.rondas.length}${P.ronda ? ' · vale x' + (P.ronda + 1) : ''}` : 'Escoge un regalo';
     tu.querySelector('.q').textContent = 'Le toca a ' + P.equipos[t];
     const tabla = $('tabla'); tabla.style.setProperty('--cols', cols.length);
-    let h = cols.map(g => `<div class="cat">${esc(nombreCol(g))}</div>`).join('');
+    let h = cols.map(g => { const e = equipoDe(g); return `<div class="cat${e < 0 ? '' : ' e' + e}">${esc(nombreCol(g))}${e < 0 ? '' : `<small>${esc(P.equipos[e])}</small>`}</div>`; }).join('');
     for (const n of [1, 2, 3]) h += cols.map((g, i) => {
       const id = g + ':' + n, j = jugada(id), v = miles(valor(id));
+      if (!j && equipoDe(g) === t) return `<button class="casilla suya k${i % 4}" disabled aria-label="La escribió alguien de ${esc(P.equipos[t])}: la contesta el otro equipo"><svg class="mono" viewBox="0 0 60 30" aria-hidden="true"><use href="#mono"/></svg><span class="val">${v}</span></button>`;
       if (j) return `<button class="casilla hecha${j.gano === null ? '' : ' e' + j.gano}" disabled aria-label="Ya se jugó"><span class="quien">${j.gano === null ? 'Nadie' : esc(P.equipos[j.gano])}<small>${j.gano === null ? v : '+' + v}</small></span></button>`;
       return `<button class="casilla k${i % 4}" data-id="${esc(id)}" aria-label="${esc(nombreCol(g))} por ${v}"><svg class="mono" viewBox="0 0 60 30" aria-hidden="true"><use href="#mono"/></svg><span class="val">${v}</span></button>`;
     }).join('');
@@ -298,23 +312,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
     $('deshacer').hidden = !P.hist.length;
     pantalla('tablero');
   }
-  $('tabla').onclick = e => { const b = e.target.closest('.casilla[data-id]'); if (b) abrir(b.dataset.id); };
+  $('tabla').onclick = e => { const b = e.target.closest('.casilla[data-id]'); if (b && equipoDe(b.dataset.id.split(':')[0]) !== toca()) abrir(b.dataset.id); };
 
   // ---------- la pregunta ----------
-  let abierta = null; // {id, paso: 'preg' | 'resp' | 'robo'}
+  let abierta = null; // {id, paso: 'preg' | 'resp'}
   const tam = s => s.length < 60 ? 'min(5.4vw,8.8vh)' : s.length < 140 ? 'min(4.3vw,7vh)' : s.length < 260 ? 'min(3.3vw,5.4vh)' : 'min(2.6vw,4.2vh)';
   function abrir(id) { abierta = { id, paso: 'preg' }; pintarHoja(); $('ver').hidden = false; $('hoja').focus(); }
   function pintarHoja() {
     const { id, paso } = abierta, [g, n] = id.split(':'), q = G.get(g)[n], v = miles(valor(id));
-    const t = toca(), o = 1 - t, eq = P.equipos;
+    const t = toca(), eq = P.equipos;
     let h = `<button class="cerrar" data-a="cerrar">Cerrar sin jugar · Esc</button>
-      <div class="arriba"><span>${esc(nombreCol(g))}</span><b>${v}</b><span>${['', 'Fácil', 'Media', 'Difícil'][n]}</span></div>
+      <div class="arriba"><span>${AUT[g] ? 'Pregunta de ' + esc(AUT[g]) : esc(nombreCol(g))}</span><b>${v}</b><span>${['', 'Fácil', 'Media', 'Difícil'][n]}</span></div>
       <p class="preg" id="preg" style="--tam:${tam(q.p)}">${esc(q.p)}</p>`;
     if (paso === 'preg') h += `<div class="quien e${t}">Contesta ${esc(eq[t])}</div><div class="botones"><button class="b-ver" data-a="ver">Ver respuesta</button></div><div class="tecla">Espacio para ver la respuesta</div>`;
     else {
       h += `<div class="resp" style="--tam:${tam(q.p)}"><small>Respuesta</small>${esc(q.r)}</div>`;
-      if (paso === 'resp') h += `<div class="botones"><button class="b-si e${t}" data-a="gana" data-e="${t}">Acertó ${esc(eq[t])} · +${v}</button><button class="b-no" data-a="robo">Falló</button></div>`;
-      else h += `<div class="quien e${o}">¿Roba ${esc(eq[o])}?</div><div class="botones"><button class="b-si e${o}" data-a="gana" data-e="${o}">Acertó ${esc(eq[o])} · +${v}</button><button class="b-no" data-a="gana" data-e="">Nadie acertó</button></div>`;
+      h += `<div class="botones"><button class="b-si e${t}" data-a="gana" data-e="${t}">Acertó ${esc(eq[t])} · +${v}</button><button class="b-no" data-a="gana" data-e="">Falló · nadie gana</button></div>`;
     }
     $('hoja').innerHTML = h;
   }
@@ -327,7 +340,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
     const a = b.dataset.a;
     if (a === 'cerrar') return cerrar();
     if (a === 'ver') { abierta.paso = 'resp'; pintarHoja(); return $('hoja').focus(); }
-    if (a === 'robo') { abierta.paso = 'robo'; pintarHoja(); return $('hoja').focus(); }
     if (a === 'gana') anotar(b.dataset.e === '' ? null : +b.dataset.e);
   };
   $('ver').onclick = e => { if (e.target === $('ver')) cerrar(); };
@@ -383,6 +395,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--oro);outline-of
     return {
       preguntas: g.flatMap((t, i) => t.map(([p, r], n) => ({ g: 'demo' + i, n: n + 1, p, r }))),
       jugadores: ['Ana', 'Beto', 'Caro', 'Diego', 'Eli', 'Fer', 'Gaby', 'Hugo'],
+      autores: Object.fromEntries(['Ana', 'Beto', 'Caro', 'Diego', 'Eli', 'Fer', 'Gaby', 'Hugo'].map((n, i) => ['demo' + i, n])),
     };
   }
 
